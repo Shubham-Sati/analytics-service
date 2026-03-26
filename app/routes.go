@@ -1,8 +1,6 @@
 /**
  * HTTP routes and server setup for analytics-service
- * Based on billing-payment-service/app/routes.go pattern
  *
- * This follows the exact same structure as billing-payment-service:
  * - MapURL function that sets up routes and starts server
  * - Health check endpoints
  * - Middleware setup
@@ -14,6 +12,7 @@ import (
 	"analytics-service/configs"
 	"analytics-service/controllers/v1/healthcheck"
 	"analytics-service/logs"
+	middleware "analytics-service/middlewares"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -24,7 +23,7 @@ func MapURL() {
 	var err error
 	r := gin.Default()
 
-	// Add middleware (same pattern as billing-payment-service)
+	// Add middleware
 	r.Use(func(c *gin.Context) {
 		// CORS middleware
 		c.Header("Access-Control-Allow-Origin", "*")
@@ -39,19 +38,22 @@ func MapURL() {
 		c.Next()
 	})
 
-	// Initialize handlers (same pattern as billing-payment-service)
+	/* ------------------------------- Middlewares ------------------------------ */
+	// TODO: NOTE:- Uncomment below 2 lines once you introduce the entities and created table for request response logs
+	// gormDB, _ := database.Connection()
+	// r.Use(middleware.RequestResponseLogs(gormDB))
+	r.Use(middleware.TraceID())
+
 	healthCheckHandler := healthcheck.NewHandler()
 
 	// Root route
 	r.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "Analytics Service Up"})
 	})
-
-	// Health check routes (same as billing-payment-service)
+	// Health check routes
 	r.GET("/build", healthCheckHandler.Build)
 	r.GET("/health", healthCheckHandler.Health)
 
-	// Start the server with error handling (same pattern as billing-payment-service)
 	err = r.Run(":" + configs.App.Port)
 	if err != nil {
 		logs.Fatal("MapURL router failed to start", zap.Error(err))

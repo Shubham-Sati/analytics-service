@@ -6,14 +6,7 @@ import (
 	"runtime"
 
 	"github.com/joho/godotenv"
-	"github.com/kelseyhightower/envconfig"
 )
-
-type config struct {
-	Port string `envconfig:"PORT" default:"8080"`
-}
-
-var App config
 
 func Loadconfigs() {
 	_, b, _, _ := runtime.Caller(0)
@@ -23,11 +16,8 @@ func Loadconfigs() {
 	if err != nil {
 		log.Println("No .env file found")
 	}
-	loadAppConfig()
-}
 
-func loadAppConfig() {
-	if err := envconfig.Process("", &App); err != nil {
-		log.Fatalf("Error processing environment variables: %v", err)
-	}
+	// Load All configs
+	loadAppConfig()
+	loadLogsConfig()
 }
