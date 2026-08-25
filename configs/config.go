@@ -20,4 +20,6 @@ func Loadconfigs() {
 	// Load All configs
 	loadAppConfig()
 	loadLogsConfig()
+	loadKafkaConfig()
+	loadDatabaseConfig()
 }

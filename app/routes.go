@@ -9,18 +9,14 @@
 package app
 
 import (
-	"analytics-service/configs"
 	"analytics-service/controllers/v1/healthcheck"
-	"analytics-service/logs"
 	middleware "analytics-service/middlewares"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"go.uber.org/zap"
 )
 
-func MapURL() {
-	var err error
+func MapURL() *gin.Engine {
 	r := gin.Default()
 
 	// Add middleware
@@ -54,8 +50,5 @@ func MapURL() {
 	r.GET("/build", healthCheckHandler.Build)
 	r.GET("/health", healthCheckHandler.Health)
 
-	err = r.Run(":" + configs.App.Port)
-	if err != nil {
-		logs.Fatal("MapURL router failed to start", zap.Error(err))
-	}
+	return r
 }
